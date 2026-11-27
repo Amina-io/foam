@@ -6,7 +6,7 @@ By Amina, [amina-io.com](https://amina-io.com).
 
 ## Play
 
-Live at https://amina-io.github.io/foam/ (deployed by the Pages workflow on every push to main).
+Live at https://amina-io.github.io/foam/ (GitHub Pages publishes main automatically).
 
 To run it locally, serve the folder and open it:
 
