@@ -6,7 +6,9 @@ By Amina, [amina-io.com](https://amina-io.com).
 
 ## Play
 
-It's a single static page. Serve the folder and open it:
+Live at https://amina-io.github.io/foam/ (deployed by the Pages workflow on every push to main).
+
+To run it locally, serve the folder and open it:
 
 ```sh
 python3 -m http.server 8000
