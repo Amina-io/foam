@@ -22,6 +22,17 @@ Audio has to be served over HTTP; opening `index.html` straight from disk won't 
 - `index.html` contains the whole game. That covers the WebGL shoreline shader, the breath engine, English and Japanese text, and sound.
 - `audio/nova.mp3` and `audio/sheep.mp3` are the music. Nova plays for Rise, Release and Tsunami. SHEEP plays for Sleep, Reset and Deep dive.
 
+## Sound
+
+Tap **Sound** (next to About, or during a session) to choose how the sea sounds:
+
+- **Shoreline** (default): each wave rolls in as you breathe in and draws back as you breathe out.
+- **Open sea**: waves keep their own time, and only the tide leans faintly with the breath.
+- **Shore and glass**: Shoreline plus a soft glass tone that swells with each breath.
+- **Original**: the first sound design, kept for comparison.
+
+Ocean, Music and Breath cues each have their own slider, and Silent turns everything off. Settings are remembered on the device.
+
 ## Tides
 
 | Tide | Technique |

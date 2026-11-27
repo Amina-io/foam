@@ -68,6 +68,14 @@ body.swap .screen.on>*,body.swap .lang{opacity:0!important;filter:blur(4px);tran
 .about p{color:var(--mute);margin-top:12px}
 .about a{color:var(--ink);text-decoration:none}
 .about .acts{margin-top:22px}
+.vars{display:grid;gap:8px;margin-top:16px}
+.var{display:block;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:14px;transition:background .5s ease,border-color .5s ease}
+.var[aria-pressed=true]{background:rgba(247,243,236,.12);border-color:rgba(247,243,236,.6)}
+.var b{font-family:var(--head);font-weight:400;font-size:17px;display:block}
+.var span{color:var(--mute);font-size:14px;line-height:1.45;display:block;margin-top:2px}
+.sl{display:grid;grid-template-columns:8em minmax(0,1fr);align-items:center;gap:12px;margin-top:10px;color:var(--mute);font-size:15px}
+.sl input{width:100%;accent-color:#f2c6c6;min-height:32px}
+#silentBtn[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--line)}
 .lang button{font-size:14px;color:var(--faint);min-height:40px;padding:8px 8px}
 .lang button[aria-pressed=true]{color:var(--ink)}
 .lang i{width:1px;height:14px;background:var(--line)}
@@ -198,8 +206,7 @@ body.nolang .lang{opacity:0;pointer-events:none}
     <div class="tools">
       <button id="slow" hidden data-i="slow"></button>
       <button id="bodyBtn" aria-pressed="false" data-i="body"></button>
-      <button id="cueBtn" aria-pressed="true" data-i="cues"></button>
-      <button id="snd" aria-pressed="true" data-i="sound"></button>
+      <button id="snd" data-i="sound"></button>
       <button id="fin" data-i="finish"></button>
     </div>
   </div>
@@ -228,7 +235,7 @@ body.nolang .lang{opacity:0;pointer-events:none}
   </div>
 </section>
 
-<div class="lang pe" id="lang"><button class="ab" id="aboutBtn" data-i="about"></button><button data-l="en">English</button><i></i><button data-l="ja">日本語</button></div>
+<div class="lang pe" id="lang"><button class="ab" id="sndBtn2" data-i="sound"></button><button class="ab" id="aboutBtn" data-i="about"></button><button data-l="en">English</button><i></i><button data-l="ja">日本語</button></div>
 
 <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="abH">
   <div class="card pe">
@@ -236,6 +243,18 @@ body.nolang .lang{opacity:0;pointer-events:none}
     <p data-i="ab1"></p>
     <p data-i="ab2"></p>
     <div class="acts"><a class="cta" href="https://amina-io.com" target="_blank" rel="noopener" data-i="abLink"></a><button class="ghost" id="abClose" data-i="close"></button></div>
+  </div>
+</div>
+
+<div class="about" id="sndPanel" role="dialog" aria-modal="true" aria-labelledby="sdH">
+  <div class="card pe">
+    <h3 class="th" id="sdH" data-i="sdH"></h3>
+    <p data-i="sdP"></p>
+    <div class="vars" id="vars"></div>
+    <label class="sl"><span data-i="vOcean"></span><input type="range" min="0" max="1" step="0.01" id="vOcean"></label>
+    <label class="sl"><span data-i="vMusic"></span><input type="range" min="0" max="1" step="0.01" id="vMusic"></label>
+    <label class="sl"><span data-i="vCue"></span><input type="range" min="0" max="1" step="0.01" id="vCue"></label>
+    <div class="acts"><button class="ghost" id="silentBtn" aria-pressed="false" data-i="silent"></button><button class="ghost" id="listenBtn"></button><button class="cta" id="sdClose" data-i="close"></button></div>
   </div>
 </div>
 
@@ -254,7 +273,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STR={
 en:{title:'foam',vert:'',lede:'A breathing practice by the sea. Slow down with the waves until you become the water.',hint:'Press and hold anywhere to breathe in. Let go to breathe out.',skip:'Or choose a tide now',phones:'Best with headphones and the sound on.',
 ask:'What do you need from the sea?',asksub:'Each tide has its own breath, its own light and its own music.',short:'Short',full:'Full',mins:'about {n} min',now:'right now',
-slow:'Slow down',body:'Body',sound:'Sound',cues:'Cues',about:'About',close:'Close',
+slow:'Slow down',body:'Body',sound:'Sound',cues:'Cues',about:'About',close:'Close',sdH:'Sound',sdP:'Choose how the sea sounds. You can change it any time, even mid-breath.',vA:'Shoreline',dA:'Each wave rolls in as you breathe in and draws back as you breathe out. No voices, no bells.',vB:'Open sea',dB:'The waves keep their own time. Only the tide leans with your breath, barely.',vC:'Shore and glass',dC:'Shoreline waves, plus a soft glass tone that swells with each breath, a different note each time.',vO:'Original',dO:'The first version, kept for comparison.',vOcean:'Ocean',vMusic:'Music',vCue:'Breath cues',silent:'Silent',listen:'Listen to a breath',stopL:'Stop listening',
 gTotal:'Together, visitors have taken {n} breaths here.',gTotal1:'Together, visitors have taken 1 breath here.',
 abH:'About this project',ab1:'foam is a small, deliberately unproductive game by Amina. There is nothing to win and nothing to collect. You breathe with the sea until you have slowed down enough to become the water.',ab2:'Each tide uses a real breathing technique, and the science notes link to their studies. This is a prototype: timings are still being tuned, and it is not medical advice.',abLink:'amina-io.com',
 'rise.t':'Balanced 4-4 breathing, then Wim Hof-style rounds','release.t':'Cyclic sighing (the physiological sigh), then connected breathing','sleep.t':'Resonance breathing at 6 a minute, then 4-7-8','reset.t':'Physiological sighs, then resonance breathing',
@@ -303,7 +322,7 @@ fStart:'Start rate measured from your opening breaths.',fTyp:'14 is a typical re
 again:'Breathe again',other:'Choose another tide'},
 ja:{title:'泡',vert:'寄せては返す、泡のように',lede:'海辺でおこなう呼吸の練習。波とともにゆっくりと、やがて海そのものになるまで。',hint:'画面のどこかを押し続けて息を吸い、離して吐きます。',skip:'今すぐ潮を選ぶ',phones:'ヘッドホンをつけ、音を出してお楽しみください。',
 ask:'今日、海に何を求めますか。',asksub:'潮ごとに、呼吸も光も音楽も変わります。',short:'短め',full:'通常',mins:'約{n}分',now:'いまにおすすめ',
-slow:'ゆっくりに',body:'からだ',sound:'音',cues:'合図',about:'このプロジェクト',close:'閉じる',
+slow:'ゆっくりに',body:'からだ',sound:'音',cues:'合図',about:'このプロジェクト',close:'閉じる',sdH:'音',sdP:'海の聞こえ方を選んでください。呼吸の途中でも、いつでも変えられます。',vA:'波打ち際',dA:'吸うと波が寄せ、吐くと引いていきます。声も鐘もありません。',vB:'沖',dB:'波は自分の間合いで。潮だけが、かすかに呼吸に寄りそいます。',vC:'波とガラス',dC:'波打ち際の波に、呼吸ごとにふくらむやわらかなガラスの音。毎回ちがう音で。',vO:'はじめの版',dO:'比べるために残した、最初の音。',vOcean:'海',vMusic:'音楽',vCue:'呼吸の合図',silent:'無音',listen:'ひと呼吸きいてみる',stopL:'やめる',
 gTotal:'ここで、みんなで{n}回呼吸しました。',
 abH:'このプロジェクトについて',ab1:'泡は、アミナによる、あえて何も生み出さない小さなゲームです。勝ち負けも、集めるものもありません。ゆっくりになるまで海とともに呼吸し、やがて海そのものになります。',ab2:'それぞれの潮は実際の呼吸法にもとづき、科学的な説明には研究へのリンクがあります。これは試作版で、秒数はまだ調整中です。医療的な助言ではありません。',abLink:'amina-io.com',
 'rise.t':'4-4の均等呼吸、そしてヴィム・ホフ式のラウンド','release.t':'サイクリック・サイ（生理的ため息）、そしてつながる呼吸','sleep.t':'1分6回の共鳴呼吸、そして4-7-8呼吸','reset.t':'生理的ため息、そして共鳴呼吸',
@@ -723,44 +742,120 @@ function legendIcon(kind){const s=el('svg',{viewBox:'-14 -14 28 28'});el('circle
   return s.outerHTML}
 const hudRing=makeRing($('#ring')),tRing=makeRing($('#tRing'));
 
-/* ---------- audio: her two tracks plus a breath-synced surf layer ---------- */
-let padG=null,AC=null,master,lp,nGain,nLP,music=null,musicGain=null,muted=false;
+/* ---------- audio: the sea, her music, and optional breath cues on separate buses ---------- */
+const numSet=(k,d)=>{const x=parseFloat(store.get(k));return isFinite(x)?clamp(x,0,1):d};
+const AUD={v:['A','B','C','O'].includes(store.get('foam-sv'))?store.get('foam-sv'):'A',ocean:numSet('foam-vo',.85),music:numSet('foam-vm',.8),cue:numSet('foam-vc',.6),silent:store.get('foam-silent')==='1'};
+const cueOn=()=>AUD.cue>.02&&!AUD.silent;
+let padG=null,AC=null,master,lp,nGain,nLP,music=null,musicGain=null,oceanBus,musicBus,cueBus,bedG,bedLP,noiseBuf=[],clickBuf=null,nextWaveAt=0,lastTick=0;
 function initAudio(){
   if(AC){AC.resume&&AC.resume();return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  master=AC.createGain();lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;lp.connect(master);master.connect(AC.destination);
+  master=AC.createGain();master.gain.value=AUD.silent?0:1;lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=16000;lp.connect(master);master.connect(AC.destination);
+  oceanBus=AC.createGain();musicBus=AC.createGain();cueBus=AC.createGain();[oceanBus,musicBus,cueBus].forEach(g=>{g.gain.value=0;g.connect(lp)});applyVol();
+  /* pink noise in three long buffers of different lengths, so no loop ever lines up into a pattern */
+  const mkPink=sec=>{const n=Math.floor(AC.sampleRate*sec),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016834;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}return b};
+  noiseBuf=[mkPink(23.3),mkPink(29.7),mkPink(31.1)];
+  clickBuf=AC.createBuffer(1,Math.floor(AC.sampleRate*.03),AC.sampleRate);{const d=clickBuf.getChannelData(0),k=AC.sampleRate*.004;for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/k)}
+  /* the far surf bed: left and right are different noise, wandering slowly */
+  const mer=AC.createChannelMerger(2);bedLP=AC.createBiquadFilter();bedLP.type='lowpass';bedLP.frequency.value=420;bedLP.Q.value=.3;bedG=AC.createGain();bedG.gain.value=0;
+  [0,1].forEach(ch=>{const sN=AC.createBufferSource();sN.buffer=noiseBuf[ch];sN.loop=true;sN.connect(mer,0,ch);sN.start(0,Math.random()*20)});
+  mer.connect(bedLP);bedLP.connect(bedG);bedG.connect(oceanBus);
+  /* the original breath-synced surf, kept only for the "Original" comparison */
   const len=AC.sampleRate*6,buf=AC.createBuffer(2,len,AC.sampleRate);
   for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let last=0;for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.2}}
   const src=AC.createBufferSource();src.buffer=buf;src.loop=true;nLP=AC.createBiquadFilter();nLP.type='lowpass';nLP.frequency.value=500;nGain=AC.createGain();nGain.gain.value=0;
-  src.connect(nLP);nLP.connect(nGain);nGain.connect(lp);src.start();
-  padG=AC.createGain();padG.gain.value=0;const pl=AC.createBiquadFilter();pl.type='lowpass';pl.frequency.value=520;pl.Q.value=.4;pl.connect(padG);padG.connect(lp);
+  src.connect(nLP);nLP.connect(nGain);nGain.connect(oceanBus);src.start();
+  padG=AC.createGain();padG.gain.value=0;const pl=AC.createBiquadFilter();pl.type='lowpass';pl.frequency.value=520;pl.Q.value=.4;pl.connect(padG);padG.connect(musicBus);
   [[73.42,0],[110,4],[146.83,-5],[220.5,7]].forEach(([f,dt],i)=>{const o=AC.createOscillator();o.type=i<2?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;const g=AC.createGain();g.gain.value=i<2?.5:.18;
     const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.05+i*.03;lg.gain.value=.12;l.connect(lg);lg.connect(g.gain);l.start();o.connect(g);g.connect(pl);o.start()});
+  nextWaveAt=AC.currentTime+1.2;
 }
 function playMusic(url){
   if(!AC)return;if(music&&music.dataset.u===url)return;stopMusic(2);
   const a=new Audio(url);a.loop=true;a.preload='auto';a.dataset.u=url;
   const g=AC.createGain();g.gain.value=0;
-  try{AC.createMediaElementSource(a).connect(g);g.connect(lp)}catch(e){}
+  try{AC.createMediaElementSource(a).connect(g);g.connect(musicBus)}catch(e){}
   a.play().catch(()=>{});g.gain.setTargetAtTime(.85,AC.currentTime,2.5);music=a;musicGain=g;
 }
 function stopMusic(sec){if(!music||!AC)return;const a=music,g=musicGain;g.gain.setTargetAtTime(0,AC.currentTime,sec/3);setTimeout(()=>a.pause(),sec*1000+400);music=null}
-let cues=store.get('nagi-cues')!=='0';
-function tone(f0,f1,dur,g0){if(!AC||muted)return;const n=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
+function applyVol(){
+  store.set('foam-sv',AUD.v);store.set('foam-vo',AUD.ocean);store.set('foam-vm',AUD.music);store.set('foam-vc',AUD.cue);store.set('foam-silent',AUD.silent?'1':'0');
+  if(!AC)return;const t=AC.currentTime;master.gain.setTargetAtTime(AUD.silent?0:1,t,.5);
+  oceanBus.gain.setTargetAtTime(AUD.ocean*1.8,t,.4);musicBus.gain.setTargetAtTime(AUD.music,t,.4);cueBus.gain.setTargetAtTime(AUD.cue,t,.4)}
+const mkPan=v=>{if(!AC.createStereoPanner)return AC.createGain();const p=AC.createStereoPanner();p.pan.value=clamp(v,-1,1);return p};
+/* one wave: rolls in, breaks, then the foam fizzes and pebbles rattle as it draws back */
+function wave(o){
+  if(!AC||!noiseBuf.length)return;const n=AC.currentTime+.03,up=clamp(o.up,.8,14),dn=clamp(o.down,1.5,16),A=o.amp*1.7,br=o.bright??1,end=n+up+dn+1.5;
+  const out=mkPan(o.pan||0);out.connect(oceanBus);
+  const s1=AC.createBufferSource();s1.buffer=noiseBuf[Math.floor(Math.random()*3)];s1.loop=true;s1.playbackRate.value=.85+Math.random()*.3;
+  const f=AC.createBiquadFilter();f.type='lowpass';f.Q.value=.4;const g=AC.createGain();
+  f.frequency.setValueAtTime(200,n);f.frequency.exponentialRampToValueAtTime(600+900*br,n+up);f.frequency.exponentialRampToValueAtTime(240,n+up+dn);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(A*.55,n+up*.8);g.gain.linearRampToValueAtTime(A,n+up);g.gain.exponentialRampToValueAtTime(.0001,n+up+dn);
+  s1.connect(f);f.connect(g);g.connect(out);s1.start(n,Math.random()*20);s1.stop(end);
+  const z=AC.createBufferSource();z.buffer=noiseBuf[Math.floor(Math.random()*3)];z.loop=true;z.playbackRate.value=1.5+Math.random()*.6;
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2400+Math.random()*1400;const zg=AC.createGain();
+  zg.gain.setValueAtTime(.0001,n);zg.gain.setValueAtTime(.0001,n+up*.8);zg.gain.exponentialRampToValueAtTime(A*.3,n+up+.6);zg.gain.exponentialRampToValueAtTime(.0001,n+up+dn*1.1);
+  z.connect(hp);hp.connect(zg);zg.connect(out);z.start(n,Math.random()*20);z.stop(end);
+  if(o.pebbles)pebbles(n+up+.4,dn*.8,A,o.pan||0);
+  setTimeout(()=>{try{out.disconnect()}catch(e){}},(end-AC.currentTime+1)*1000);
+}
+function pebbles(t0,dur,A,pan){const k=Math.floor(10+Math.random()*16);
+  for(let i=0;i<k;i++){const t=t0+dur*Math.pow(Math.random(),1.7),sN=AC.createBufferSource();sN.buffer=clickBuf;sN.playbackRate.value=.6+Math.random()*1.1;
+    const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1600+Math.random()*2600;f.Q.value=2.5;const g=AC.createGain();g.gain.value=A*(.04+.07*Math.random())*(1-.7*(t-t0)/dur);
+    const p=mkPan(pan+(Math.random()-.5)*.9);sN.connect(f);f.connect(g);g.connect(p);p.connect(oceanBus);sN.start(t);sN.stop(t+.06)}}
+/* version C: a soft glass tone that swells with the breath, a different note each time, no attack */
+const GLN=[392,440,523.25,587.33,659.25];let glLast=-1;
+function glass(p){if(!AC||!(p.t==='in'||p.t==='out')||p.d<2)return;
+  let k;do{k=Math.floor(Math.random()*GLN.length)}while(k===glLast&&GLN.length>1);glLast=k;
+  const n=AC.currentTime+.03,d=p.d,f0=GLN[k]*(p.t==='in'?1:.5),pk=p.t==='in'?d*.8:Math.min(1.6,d*.3),tail=p.t==='in'?2.2:d-pk+1.5,end=n+pk+tail+.2;
+  const g=AC.createGain(),lpf=AC.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=1400;g.connect(lpf);const pn=mkPan((Math.random()-.5)*.5);lpf.connect(pn);pn.connect(cueBus);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.028,n+pk);g.gain.exponentialRampToValueAtTime(.0001,n+pk+tail);
+  [[1,1],[2.005,.22],[3.01,.07]].forEach(([m,a])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0*m,n);o.frequency.linearRampToValueAtTime(f0*m*(p.t==='in'?1.006:.995),end);og.gain.value=a;o.connect(og);og.connect(g);o.start(n);o.stop(end)});
+  setTimeout(()=>{try{pn.disconnect()}catch(e){}},(end-AC.currentTime+1)*1000)}
+/* the original bell cues, for comparison only */
+function tone(f0,f1,dur,g0,bus){if(!AC)return;const n=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();
   o.type='sine';o2.type='sine';o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+dur*.6);o2.frequency.setValueAtTime(f0*2.76,n);
   const g2=AC.createGain();g2.gain.value=.18;o2.connect(g2);g2.connect(g);o.connect(g);
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(g0,n+.04);g.gain.exponentialRampToValueAtTime(.0001,n+dur);g.connect(lp);
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(g0,n+.04);g.gain.exponentialRampToValueAtTime(.0001,n+dur);g.connect(bus||cueBus);
   o.start(n);o2.start(n);o.stop(n+dur+.05);o2.stop(n+dur+.05)}
-function drip(delay){if(!AC||muted)return;const n=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain(),f=700+Math.random()*500;
+function drip(delay){if(!AC)return;const n=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain(),f=700+Math.random()*500;
   o.type='sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*2.3,n+.05);
-  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.035,n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+.16);o.connect(g);g.connect(lp);o.start(n);o.stop(n+.2)}
-function chime(){const f=[1174.66,1318.51,1567.98,1760,2349.32][Math.floor(Math.random()*5)];tone(f,f,3.5,.012)}
-function cue(p,first){if(!cues)return;
-  if(p.t==='in'&&(!p.q||first))tone(523.25,587.3,2.6,.045);
-  else if(p.t==='out'&&(!p.q||first)){tone(392,349.2,3.2,.04);if(Math.random()<.5)drip(.8+Math.random()*1.5)}
-  try{if(coarse&&navigator.vibrate){if(p.t==='in')navigator.vibrate(12);else if(p.t==='out')navigator.vibrate([8,70,8])}}catch(e){}}
-$('#cueBtn').onclick=()=>{cues=!cues;store.set('nagi-cues',cues?'1':'0');$('#cueBtn').setAttribute('aria-pressed',String(cues))};
-$('#snd').onclick=()=>{muted=!muted;$('#snd').setAttribute('aria-pressed',String(!muted));if(master)master.gain.setTargetAtTime(muted?0:1,AC.currentTime,.3)};
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.035,n+.006);g.gain.exponentialRampToValueAtTime(.0001,n+.16);o.connect(g);g.connect(cueBus);o.start(n);o.stop(n+.2)}
+function chime(){const f=[1174.66,1318.51,1567.98,1760,2349.32][Math.floor(Math.random()*5)];tone(f,f,3.5,.012,musicBus)}
+/* called at the start of each breath phase */
+function cue(p,first,e){if(!AC)return;const v=AUD.v;
+  if(cueOn())try{if(coarse&&navigator.vibrate&&!p.q){if(p.t==='in')navigator.vibrate(10);else if(p.t==='out')navigator.vibrate(6)}}catch(x){}
+  if(v==='O'){if(p.t==='in'&&(!p.q||first))tone(523.25,587.3,2.6,.045);else if(p.t==='out'&&(!p.q||first)){tone(392,349.2,3.2,.04);if(Math.random()<.5)drip(.8+Math.random()*1.5)}return}
+  if((v==='A'||v==='C')&&cueOn()&&p.t==='in'&&e){
+    if(p.q&&!first&&Math.random()<.55)return;
+    let j=e.i+1;while(j<e.ph.length&&e.ph[j].t!=='out')j++;const o=e.ph[j];
+    const up=o?o.start-e.t:p.d,dn=o?o.d:p.d*1.4;
+    wave({up,down:dn+1.2,amp:(p.q?.3:.62)*(.55+.45*AUD.cue)*(.85+.3*Math.random()),pan:(Math.random()-.5)*.7,bright:.55+.4*Math.random(),pebbles:!p.q&&dn>3});
+  }
+  if(v==='C'&&cueOn()&&!p.q)glass(p);
+}
+/* free waves keep their own time; in A and C they step back while the breath leads */
+function oceanTick(){if(!AC||!bedG)return;const t=AC.currentTime;if(t-lastTick<.2)return;lastTick=t;const v=AUD.v,inSess=S.mode==='session'||demo.on;
+  if(v==='O'){bedG.gain.setTargetAtTime(0,t,1);return}
+  const led=(v==='A'||v==='C')&&inSess&&cueOn();
+  if(t>=nextWaveAt){if(!led||Math.random()<.4)wave({up:1.8+Math.random()*2.6,down:4+Math.random()*4.5,amp:(led?.22:.5)*(.55+.45*Math.random()),pan:(Math.random()-.5)*1.3,bright:.4+Math.random()*.6,pebbles:Math.random()<.45});
+    nextWaveAt=t+(led?10:6.5)+Math.random()*7}
+  const tide=v==='B'&&inSess&&cueOn()?AUD.cue:0;
+  bedLP.frequency.setTargetAtTime(380+tide*320*S.b+70*Math.sin(t*.071),t,.9);
+  bedG.gain.setTargetAtTime((.15+.04*Math.sin(t*.053+1.3))*(1+tide*.4*(S.b-.5)),t,1.2)}
+/* sound panel: pick a version, set each layer, or go silent */
+const demo={on:false,e:null};
+function renderSnd(){$('#vars').innerHTML='';['A','B','C','O'].forEach(k=>{const b=document.createElement('button');b.className='var';b.setAttribute('aria-pressed',String(AUD.v===k));
+    const n=document.createElement('b');n.textContent=t('v'+k);const d=document.createElement('span');d.textContent=t('d'+k);b.append(n,d);b.onclick=()=>{AUD.v=k;applyVol();renderSnd()};$('#vars').appendChild(b)});
+  $('#vOcean').value=AUD.ocean;$('#vMusic').value=AUD.music;$('#vCue').value=AUD.cue;$('#silentBtn').setAttribute('aria-pressed',String(AUD.silent));$('#listenBtn').textContent=t(demo.on?'stopL':'listen')}
+[['vOcean','ocean'],['vMusic','music'],['vCue','cue']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{AUD[k]=+e.target.value;applyVol()}));
+$('#silentBtn').onclick=()=>{AUD.silent=!AUD.silent;applyVol();renderSnd()};
+$('#listenBtn').onclick=()=>{initAudio();demo.on=!demo.on;demo.e=demo.on?engine([{l:'',p:even(999,4,6)}],true):null;renderSnd()};
+const openSnd=()=>{initAudio();renderSnd();$('#sndPanel').classList.add('on');$('#sdClose').focus()};
+const closeSnd=()=>{$('#sndPanel').classList.remove('on');demo.on=false;demo.e=null};
+$('#snd').onclick=openSnd;$('#sndBtn2').onclick=openSnd;$('#sdClose').onclick=closeSnd;
+$('#sndPanel').addEventListener('pointerdown',e=>{if(e.target.id==='sndPanel')closeSnd()});
 
 /* ---------- state ---------- */
 const TEST={ts:1,auto:false};let lockV=0,G2=growLvl(sessCount());
@@ -790,7 +885,7 @@ function engine(blocks,loop){
 function down(e){
   if(e&&e.target&&e.target.closest&&e.target.closest('button,a,.about'))return;
   initAudio();if(pressed)return;pressed=true;pressT=performance.now();
-  if(S.mode==='intro'){introPresses.push(pressT);$('#introLede').style.opacity=.4}
+  if(S.mode==='intro'){introPresses.push(pressT);$('#introLede').style.opacity=.4;if(AC&&(AUD.v==='A'||AUD.v==='C')&&cueOn())wave({up:2.6,down:5.5,amp:.5,pan:(Math.random()-.5)*.6,bright:.7,pebbles:true})}
   if(sess&&!sess.ended){sess.presses.push(sess.e.t);$('#holdhint').style.opacity=0;const e=sess.e,p=e.ph[e.i];
     if(p&&p.t==='in'&&!p.q&&e.t-p.start<1.1&&!sess.hit[e.i]){sess.hit[e.i]=1;sess.streak++}}
 }
@@ -803,7 +898,7 @@ function up(){
       setTimeout(toChoose,1600)}}
 }
 addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){e.preventDefault();down()}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!(document.activeElement&&/^(BUTTON|INPUT|A)$/.test(document.activeElement.tagName))){e.preventDefault();down()}});
 addEventListener('keyup',e=>{if(e.code==='Space')up()});
 $('#skipIntro').onclick=()=>{initAudio();toChoose()};
 
@@ -863,9 +958,9 @@ function onPhase(p,e){
   if(TEST.auto){if((p.t==='in'||p.t==='sip')&&!pressed)down();else if(p.t==='out'&&pressed)up()}
   if(p.label!==sess.lastLabel){sess.lastLabel=p.label;$('#blk').textContent=blkText(p);$('#slow').hidden=!p.fast}
   if(!p.q||!sess.lastQ)setWord(p);
-  cue(p,!sess.lastQ);hudRing.tint(p.t);
+  cue(p,!sess.lastQ,e);hudRing.tint(p.t);
   if(p.t==='in'&&!p.q){if(sess.lastIn>=0&&!sess.hit[sess.lastIn])sess.streak=Math.floor(sess.streak/2);sess.lastIn=e.i;if(lockV>.55&&Math.random()<.5)chime()}
-  if(p.t==='out'&&S.pearl>.6){sess.pearls++;if(cues)tone(1567.98,1760,1.8,.022)}
+  if(p.t==='out'&&S.pearl>.6){sess.pearls++;if(cueOn()&&AUD.v!=='B')tone(1567.98,1760,1.8,.016,musicBus)}
   sess.lastQ=!!p.q;
   if(p.t==='out'){hudRing.ripple(e.from);sess.longestEx=Math.max(sess.longestEx,p.d)}
   if(p.t==='hold'||p.t==='rest')sess.longestHold=Math.max(sess.longestHold,p.d);
@@ -947,7 +1042,7 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll('#lang button[data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
   renderGoals();buildBodies();if(tut)renderStep();renderEnd();renderGlobal();
-  $('#cueBtn').setAttribute('aria-pressed',String(cues));
+  if($('#sndPanel').classList.contains('on'))renderSnd();
   if(sess&&!sess.ended&&sess.e.i>=0){const p=sess.e.ph[sess.e.i];$('#blk').textContent=blkText(p);setWord(p)}
 }
 document.querySelectorAll('#lang button[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===LANG)return;LANG=b.dataset.l;store.set('nagi-lang',LANG);
@@ -955,7 +1050,7 @@ document.querySelectorAll('#lang button[data-l]').forEach(b=>b.onclick=()=>{if(b
 $('#aboutBtn').onclick=()=>{$('#about').classList.add('on');$('#abClose').focus()};
 $('#abClose').onclick=()=>$('#about').classList.remove('on');
 $('#about').addEventListener('pointerdown',e=>{if(e.target.id==='about')$('#about').classList.remove('on')});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#about').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#about').classList.remove('on');if($('#sndPanel').classList.contains('on'))closeSnd()}});
 
 /* ---------- frame loop ---------- */
 let swellPrev=.4,freeE=0;
@@ -963,7 +1058,8 @@ function frame(now){
   const dt=Math.min(.1,(now-lastFrame)/1000)*TEST.ts;lastFrame=now;const T=(now-T0)/1000;
   let pearlT=0,lockT=0,b=S.b,hold=0,glowT=0,foamT=.5,calmT=1,camY=S.cy,dimT=0,lightT=0,trT=.2;
   if(S.mode==='intro'||S.mode==='choose'||S.mode==='ending'||S.mode==='end'){
-    if(S.mode==='intro'&&introPresses.length)b=pressed?lerp(S.b,1,1-Math.exp(-dt/1.4)):lerp(S.b,0,1-Math.exp(-dt/2));
+    if(demo.on&&demo.e){demo.e.step(dt,(p,e)=>cue(p,true,e));b=demo.e.b}
+    else if(S.mode==='intro'&&introPresses.length)b=pressed?lerp(S.b,1,1-Math.exp(-dt/1.4)):lerp(S.b,0,1-Math.exp(-dt/2));
     else{freeE+=dt;b=.5-.5*Math.cos(2*Math.PI*freeE/11)}
     foamT=pressed?.3:.8;
     if(S.mode==='intro'||S.mode==='choose')camY=lerp(S.cy,.7,dt*.4);
@@ -997,7 +1093,8 @@ function frame(now){
   S.dim=lerp(S.dim,dimT,1-Math.exp(-dt*.5));S.light=lerp(S.light,lightT,1-Math.exp(-dt*.6));S.tr=lerp(S.tr,trT,1-Math.exp(-dt*.3));
   const pitT=lerp(.07,-.03,sstep(-1.4,.3,S.cy));S.pit=lerp(S.pit,pitT,1-Math.exp(-dt*1.5));
   if(tgtPal){const pk=1-Math.exp(-dt*.35);for(const key in cur)for(let i=0;i<3;i++)cur[key][i]=lerp(cur[key][i],key==='sd'?tgtPal.sd[i]:tgtPal[key][i],pk)}
-  if(AC&&nGain){const under=S.cy<.1;nGain.gain.setTargetAtTime((.05+.16*b)*(under?.6:1),AC.currentTime,.25);nLP.frequency.setTargetAtTime(under?260:380+700*b,AC.currentTime,.3);
+  oceanTick();
+  if(AC&&nGain){const under=S.cy<.1;nGain.gain.setTargetAtTime(AUD.v==='O'?(.05+.16*b)*(under?.6:1):0,AC.currentTime,.25);nLP.frequency.setTargetAtTime(under?260:380+700*b,AC.currentTime,.3);
     lp.frequency.setTargetAtTime(S.cy>.2?16000:clamp(900+S.cy*120,350,900),AC.currentTime,.6)}
   if(prog){
     if(needResize){needResize=false;resize()}
